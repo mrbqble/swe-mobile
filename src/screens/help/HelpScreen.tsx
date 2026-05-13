@@ -18,14 +18,16 @@ import { api } from '../../api'
 import { FaqItem } from '../../helpers/types'
 import { useAuth } from '../../context/AuthContext'
 import { toastShow } from '../../helpers/toast'
+import { config } from '../../config'
+import { useLanguage } from '../../context/LanguageContext'
+import { t } from '../../utils/t'
+import EmptyState from '../../components/EmptyState'
 
 type Props = NativeStackScreenProps<HelpStackParamList, 'Help'>
 
-// TODO: Replace with production WhatsApp number before launch
-const SUPPORT_WHATSAPP = '+77001234567'
-
 export default function HelpScreen({ navigation }: Props) {
   const { user } = useAuth()
+  const { language } = useLanguage()
   const [faqItems, setFaqItems] = useState<FaqItem[]>([])
   const [faqLoading, setFaqLoading] = useState(true)
   const [openIds, setOpenIds] = useState<Set<number>>(new Set())
@@ -56,7 +58,7 @@ export default function HelpScreen({ navigation }: Props) {
       setSuggestion('')
       toastShow('Спасибо!', 'Ваше предложение принято.')
     } catch (e: any) {
-      toastShow('Ошибка', e?.message)
+      toastShow(t('error', language), e?.message)
     } finally {
       setSending(false)
     }
@@ -66,7 +68,7 @@ export default function HelpScreen({ navigation }: Props) {
     const greeting = user
       ? `Здравствуйте! Я партнёр iCare, мой ID: ${user.id}`
       : 'Здравствуйте! Я партнёр iCare.'
-    const url = `https://wa.me/${SUPPORT_WHATSAPP.replace('+', '')}?text=${encodeURIComponent(greeting)}`
+    const url = `https://wa.me/${config.supportPhone}?text=${encodeURIComponent(greeting)}`
     Linking.openURL(url)
   }
 
@@ -75,14 +77,14 @@ export default function HelpScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={styles.pageTitle}>Помощь</Text>
+        <Text style={styles.pageTitle}>{t('help', language)}</Text>
 
         {/* FAQ */}
         <Text style={styles.sectionTitle}>FAQ</Text>
         {faqLoading ? (
           <ActivityIndicator color="#1A3C6E" style={{ marginVertical: 16 }} />
         ) : faqItems.length === 0 ? (
-          <Text style={styles.emptyText}>FAQ появится в ближайшее время.</Text>
+          <EmptyState icon="help-circle-outline" title="FAQ появится в ближайшее время." />
         ) : (
           faqItems.map((item) => {
             const isOpen = openIds.has(item.id)
@@ -113,7 +115,7 @@ export default function HelpScreen({ navigation }: Props) {
         <Text style={[styles.sectionTitle, { marginTop: 24 }]}>Поддержка</Text>
         <TouchableOpacity style={styles.whatsAppBtn} onPress={openWhatsApp}>
           <Ionicons name="logo-whatsapp" size={22} color="#fff" />
-          <Text style={styles.whatsAppText}>Написать в WhatsApp</Text>
+          <Text style={styles.whatsAppText}>{t('contactSupport', language)}</Text>
         </TouchableOpacity>
 
         {/* Suggestions */}
@@ -167,7 +169,6 @@ const styles = StyleSheet.create({
   scroll: { padding: 20, paddingBottom: 32 },
   pageTitle: { fontSize: 24, fontWeight: '800', color: '#1A3C6E', marginBottom: 20 },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 12 },
-  emptyText: { fontSize: 14, color: '#9CA3AF', marginBottom: 8 },
   faqItem: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginBottom: 8 },
   faqItemOpen: { borderColor: '#1A3C6E' },
   faqHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },

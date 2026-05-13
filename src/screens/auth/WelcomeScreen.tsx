@@ -7,28 +7,19 @@ import {
   StatusBar,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { AuthStackParamList } from '../../navigation/types'
 import { Language } from '../../helpers/types'
+import { useLanguage } from '../../context/LanguageContext'
+import { t } from '../../utils/t'
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Welcome'>
 
-const LANG_KEY = 'icare_language'
-
 export default function WelcomeScreen({ navigation }: Props) {
-  const [lang, setLang] = useState<Language>('ru')
-
-  useEffect(() => {
-    AsyncStorage.getItem(LANG_KEY).then((v) => {
-      if (v === 'ru' || v === 'kz') setLang(v)
-    })
-  }, [])
+  const { language, setLanguage } = useLanguage()
 
   function toggleLang() {
-    const next: Language = lang === 'ru' ? 'kz' : 'ru'
-    setLang(next)
-    AsyncStorage.setItem(LANG_KEY, next)
+    setLanguage(language === 'ru' ? 'kz' : 'ru')
   }
 
   return (
@@ -43,19 +34,19 @@ export default function WelcomeScreen({ navigation }: Props) {
           style={styles.primaryBtn}
           onPress={() => navigation.navigate('Phone', { mode: 'login' })}
         >
-          <Text style={styles.primaryBtnText}>Войти</Text>
+          <Text style={styles.primaryBtnText}>{t('login', language)}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.outlineBtn}
           onPress={() => navigation.navigate('Phone', { mode: 'register' })}
         >
-          <Text style={styles.outlineBtnText}>Зарегистрироваться</Text>
+          <Text style={styles.outlineBtnText}>{t('register', language)}</Text>
         </TouchableOpacity>
       </View>
       <TouchableOpacity style={styles.langToggle} onPress={toggleLang}>
-        <Text style={[styles.langOption, lang === 'ru' && styles.langActive]}>RU</Text>
+        <Text style={[styles.langOption, language === 'ru' && styles.langActive]}>RU</Text>
         <Text style={styles.langSep}> | </Text>
-        <Text style={[styles.langOption, lang === 'kz' && styles.langActive]}>KZ</Text>
+        <Text style={[styles.langOption, language === 'kz' && styles.langActive]}>KZ</Text>
       </TouchableOpacity>
     </SafeAreaView>
   )

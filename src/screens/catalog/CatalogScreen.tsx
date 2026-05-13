@@ -15,6 +15,10 @@ import { CatalogStackParamList } from '../../navigation/types'
 import { api } from '../../api'
 import { Product, CartItem } from '../../helpers/types'
 import { toastShow } from '../../helpers/toast'
+import { useLanguage } from '../../context/LanguageContext'
+import { t } from '../../utils/t'
+import LoadingScreen from '../../components/LoadingScreen'
+import EmptyState from '../../components/EmptyState'
 
 type Props = NativeStackScreenProps<CatalogStackParamList, 'Catalog'>
 
@@ -27,8 +31,10 @@ function formatPrice(n: number) {
 }
 
 export default function CatalogScreen({ navigation }: Props) {
+  const { language } = useLanguage()
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
+  const [hasError, setHasError] = useState(false)
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [addingId, setAddingId] = useState<number | null>(null)
 
@@ -41,7 +47,7 @@ export default function CatalogScreen({ navigation }: Props) {
         setProducts(prodRes.items ?? prodRes.data ?? prodRes ?? [])
         setCartItems(cartRes.items ?? cartRes ?? [])
       })
-      .catch(() => {})
+      .catch(() => setHasError(true))
       .finally(() => setLoading(false))
   }, [])
 
@@ -60,25 +66,19 @@ export default function CatalogScreen({ navigation }: Props) {
       setCartItems(updated.items ?? updated ?? [])
       toastShow('Добавлено в корзину')
     } catch (e: any) {
-      toastShow('Ошибка', e?.message)
+      toastShow(t('error', language), e?.message)
     } finally {
       setAddingId(null)
     }
-  }, [cartProductIds])
+  }, [cartProductIds, language])
 
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.center}>
-        <ActivityIndicator color="#1A3C6E" size="large" />
-      </SafeAreaView>
-    )
-  }
+  if (loading) return <LoadingScreen />
 
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Каталог</Text>
+        <Text style={styles.headerTitle}>{t('catalog', language)}</Text>
         <TouchableOpacity style={styles.cartBtn} onPress={() => navigation.navigate('Cart')}>
           <Ionicons name="bag-outline" size={24} color="#1A3C6E" />
           {cartCount > 0 && (
@@ -89,57 +89,62 @@ export default function CatalogScreen({ navigation }: Props) {
         </TouchableOpacity>
       </View>
 
-      <FlatList
-        data={products}
-        keyExtractor={(p) => String(p.id)}
-        numColumns={2}
-        contentContainerStyle={styles.grid}
-        columnWrapperStyle={styles.row}
-        renderItem={({ item: product }) => (
-          <TouchableOpacity
-            style={styles.card}
-            onPress={() => navigation.navigate('ProductDetail', { productId: product.id })}
-            activeOpacity={0.85}
-          >
-            {product.image_url ? (
-              <Image source={{ uri: product.image_url }} style={styles.productImage} resizeMode="cover" />
-            ) : (
-              <View style={styles.imagePlaceholder}>
-                <Ionicons name="image-outline" size={32} color="#D1D5DB" />
-              </View>
-            )}
-            <View style={[styles.sizeBadge, { backgroundColor: SIZE_COLORS[product.size] ?? '#E5E7EB' }]}>
-              <Text style={styles.sizeText}>{product.size}</Text>
-            </View>
-            <Text style={styles.productName} numberOfLines={2}>{product.name_ru}</Text>
-            <Text style={styles.productPrice}>{formatPrice(product.price)} ₸ / блок</Text>
-            {product.available_qty === 0 ? (
-              <Text style={styles.outOfStock}>Нет в наличии</Text>
-            ) : (
-              <Text style={styles.inStock}>В наличии: {product.available_qty} бл.</Text>
-            )}
+      {hasError ? (
+        <EmptyState icon="alert-circle-outline" title="Товары временно недоступны" subtitle="Проверьте соединение и попробуйте позже." />
+      ) : (
+        <FlatList
+          data={products}
+          keyExtractor={(p) => String(p.id)}
+          numColumns={2}
+          contentContainerStyle={styles.grid}
+          columnWrapperStyle={styles.row}
+          renderItem={({ item: product }) => (
             <TouchableOpacity
-              style={[styles.addBtn, (product.available_qty === 0 || addingId === product.id) && styles.addBtnDisabled]}
-              disabled={product.available_qty === 0 || addingId === product.id}
-              onPress={() => addToCart(product)}
+              style={styles.card}
+              onPress={() => navigation.navigate('ProductDetail', { productId: product.id })}
+              activeOpacity={0.85}
             >
-              {addingId === product.id ? (
-                <ActivityIndicator color="#fff" size="small" />
+              {product.image_url ? (
+                <Image source={{ uri: product.image_url }} style={styles.productImage} resizeMode="cover" />
               ) : (
-                <Text style={styles.addBtnText}>В корзину</Text>
+                <View style={styles.imagePlaceholder}>
+                  <Ionicons name="image-outline" size={32} color="#D1D5DB" />
+                </View>
               )}
+              <View style={[styles.sizeBadge, { backgroundColor: SIZE_COLORS[product.size] ?? '#E5E7EB' }]}>
+                <Text style={styles.sizeText}>{product.size}</Text>
+              </View>
+              <Text style={styles.productName} numberOfLines={2}>{product.name_ru}</Text>
+              <Text style={styles.productPrice}>{formatPrice(product.price)} ₸ / блок</Text>
+              {product.available_qty === 0 ? (
+                <Text style={styles.outOfStock}>{t('outOfStock', language)}</Text>
+              ) : (
+                <Text style={styles.inStock}>{t('inStock', language)}: {product.available_qty} бл.</Text>
+              )}
+              <TouchableOpacity
+                style={[styles.addBtn, (product.available_qty === 0 || addingId === product.id) && styles.addBtnDisabled]}
+                disabled={product.available_qty === 0 || addingId === product.id}
+                onPress={() => addToCart(product)}
+              >
+                {addingId === product.id ? (
+                  <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                  <Text style={styles.addBtnText}>{t('addToCart', language)}</Text>
+                )}
+              </TouchableOpacity>
             </TouchableOpacity>
-          </TouchableOpacity>
-        )}
-        ListEmptyComponent={<Text style={styles.emptyText}>Товары скоро появятся.</Text>}
-      />
+          )}
+          ListEmptyComponent={
+            <EmptyState icon="cube-outline" title="Каталог пуст" subtitle="Товары появятся в ближайшее время." />
+          }
+        />
+      )}
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F9FAFB' },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F9FAFB' },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
   headerTitle: { flex: 1, fontSize: 20, fontWeight: '700', color: '#1A3C6E' },
   cartBtn: { padding: 4, position: 'relative' },
@@ -167,5 +172,4 @@ const styles = StyleSheet.create({
   addBtn: { backgroundColor: '#1A3C6E', borderRadius: 8, paddingVertical: 8, alignItems: 'center' },
   addBtnDisabled: { backgroundColor: '#D1D5DB' },
   addBtnText: { color: '#fff', fontWeight: '600', fontSize: 13 },
-  emptyText: { textAlign: 'center', color: '#9CA3AF', marginTop: 40 },
 })

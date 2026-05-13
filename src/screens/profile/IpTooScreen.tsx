@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native'
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { ProfileStackParamList } from '../../navigation/types'
 import { api } from '../../api'
 import { toastShow } from '../../helpers/toast'
+import LoadingOverlay from '../../components/LoadingOverlay'
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'IpToo'>
 
@@ -36,6 +37,7 @@ export default function IpTooScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.container}>
+      <LoadingOverlay visible={saving} />
       <Text style={styles.header}>Привязать ИП / ТОО</Text>
       <Text style={styles.info}>
         ИИН для ИП, БИН для ТОО. Данные проверяются через stat.gov.kz.
@@ -50,6 +52,7 @@ export default function IpTooScreen({ navigation }: Props) {
         placeholderTextColor="#9CA3AF"
         maxLength={12}
         autoFocus
+        editable={!saving}
       />
       {!!error && <Text style={styles.errorText}>{error}</Text>}
       <TouchableOpacity
@@ -57,7 +60,7 @@ export default function IpTooScreen({ navigation }: Props) {
         onPress={handleBind}
         disabled={!isValid || saving}
       >
-        {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Привязать</Text>}
+        <Text style={styles.btnText}>Привязать</Text>
       </TouchableOpacity>
     </SafeAreaView>
   )

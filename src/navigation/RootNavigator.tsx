@@ -1,11 +1,14 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { View, ActivityIndicator } from 'react-native'
-import { NavigationContainer } from '@react-navigation/native'
+import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { Ionicons } from '@expo/vector-icons'
 
 import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { t } from '../utils/t'
+import { setNavigationRef } from '../utils/handleNotificationTap'
 import {
   AuthStackParamList,
   AppTabParamList,
@@ -48,12 +51,18 @@ import DeleteAccountScreen from '../screens/profile/DeleteAccountScreen'
 // Help tab screens
 import HelpScreen from '../screens/help/HelpScreen'
 
+// Components
+import OfflineBanner from '../components/OfflineBanner'
+import ErrorBoundary from '../components/ErrorBoundary'
+
 const AuthStack = createNativeStackNavigator<AuthStackParamList>()
 const AppTab = createBottomTabNavigator<AppTabParamList>()
 const HomeStack = createNativeStackNavigator<HomeStackParamList>()
 const CatalogStack = createNativeStackNavigator<CatalogStackParamList>()
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>()
 const HelpStack = createNativeStackNavigator<HelpStackParamList>()
+
+export const navigationRef = createNavigationContainerRef<AppTabParamList>()
 
 function AuthNavigator() {
   return (
@@ -72,48 +81,58 @@ function AuthNavigator() {
 
 function HomeNavigator() {
   return (
-    <HomeStack.Navigator>
-      <HomeStack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
-      <HomeStack.Screen name="OrderDetail" component={OrderDetailScreen} options={{ title: 'Заказ', headerBackTitle: 'Назад' }} />
-    </HomeStack.Navigator>
+    <ErrorBoundary>
+      <HomeStack.Navigator>
+        <HomeStack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
+        <HomeStack.Screen name="OrderDetail" component={OrderDetailScreen} options={{ title: 'Заказ', headerBackTitle: 'Назад' }} />
+      </HomeStack.Navigator>
+    </ErrorBoundary>
   )
 }
 
 function CatalogNavigator() {
   return (
-    <CatalogStack.Navigator>
-      <CatalogStack.Screen name="Catalog" component={CatalogScreen} options={{ headerShown: false }} />
-      <CatalogStack.Screen name="ProductDetail" component={ProductDetailScreen} options={{ title: 'Товар', headerBackTitle: 'Назад' }} />
-      <CatalogStack.Screen name="Cart" component={CartScreen} options={{ title: 'Корзина', headerBackTitle: 'Назад' }} />
-      <CatalogStack.Screen name="OrderConfirm" component={OrderConfirmScreen} options={{ title: 'Оформление заказа', headerBackTitle: 'Назад' }} />
-      <CatalogStack.Screen name="OrderSuccess" component={OrderSuccessScreen} options={{ headerShown: false }} />
-    </CatalogStack.Navigator>
+    <ErrorBoundary>
+      <CatalogStack.Navigator>
+        <CatalogStack.Screen name="Catalog" component={CatalogScreen} options={{ headerShown: false }} />
+        <CatalogStack.Screen name="ProductDetail" component={ProductDetailScreen} options={{ title: 'Товар', headerBackTitle: 'Назад' }} />
+        <CatalogStack.Screen name="Cart" component={CartScreen} options={{ title: 'Корзина', headerBackTitle: 'Назад' }} />
+        <CatalogStack.Screen name="OrderConfirm" component={OrderConfirmScreen} options={{ title: 'Оформление заказа', headerBackTitle: 'Назад' }} />
+        <CatalogStack.Screen name="OrderSuccess" component={OrderSuccessScreen} options={{ headerShown: false }} />
+      </CatalogStack.Navigator>
+    </ErrorBoundary>
   )
 }
 
 function ProfileNavigator() {
   return (
-    <ProfileStack.Navigator>
-      <ProfileStack.Screen name="Profile" component={ProfileScreen} options={{ headerShown: false }} />
-      <ProfileStack.Screen name="EditField" component={EditFieldScreen} options={({ route }: { route: { params: { label: string } } }) => ({ title: route.params.label, headerBackTitle: 'Назад' })} />
-      <ProfileStack.Screen name="ChangeRefCode" component={ChangeRefCodeScreen} options={{ title: 'Изменить код', headerBackTitle: 'Назад' }} />
-      <ProfileStack.Screen name="IpToo" component={IpTooScreen} options={{ title: 'ИП / ТОО', headerBackTitle: 'Назад' }} />
-      <ProfileStack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Сменить пароль', headerBackTitle: 'Назад' }} />
-      <ProfileStack.Screen name="Sessions" component={SessionsScreen} options={{ title: 'Активные сессии', headerBackTitle: 'Назад' }} />
-      <ProfileStack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: 'Удаление аккаунта', headerBackTitle: 'Назад' }} />
-    </ProfileStack.Navigator>
+    <ErrorBoundary>
+      <ProfileStack.Navigator>
+        <ProfileStack.Screen name="Profile" component={ProfileScreen} options={{ headerShown: false }} />
+        <ProfileStack.Screen name="EditField" component={EditFieldScreen} options={({ route }: { route: { params: { label: string } } }) => ({ title: route.params.label, headerBackTitle: 'Назад' })} />
+        <ProfileStack.Screen name="ChangeRefCode" component={ChangeRefCodeScreen} options={{ title: 'Изменить код', headerBackTitle: 'Назад' }} />
+        <ProfileStack.Screen name="IpToo" component={IpTooScreen} options={{ title: 'ИП / ТОО', headerBackTitle: 'Назад' }} />
+        <ProfileStack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Сменить пароль', headerBackTitle: 'Назад' }} />
+        <ProfileStack.Screen name="Sessions" component={SessionsScreen} options={{ title: 'Активные сессии', headerBackTitle: 'Назад' }} />
+        <ProfileStack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: 'Удаление аккаунта', headerBackTitle: 'Назад' }} />
+      </ProfileStack.Navigator>
+    </ErrorBoundary>
   )
 }
 
 function HelpNavigator() {
   return (
-    <HelpStack.Navigator>
-      <HelpStack.Screen name="Help" component={HelpScreen} options={{ headerShown: false }} />
-    </HelpStack.Navigator>
+    <ErrorBoundary>
+      <HelpStack.Navigator>
+        <HelpStack.Screen name="Help" component={HelpScreen} options={{ headerShown: false }} />
+      </HelpStack.Navigator>
+    </ErrorBoundary>
   )
 }
 
 function AppTabs() {
+  const { language } = useLanguage()
+
   return (
     <AppTab.Navigator
       screenOptions={({ route }: { route: { name: string } }) => ({
@@ -132,10 +151,10 @@ function AppTabs() {
         },
       })}
     >
-      <AppTab.Screen name="HomeTab" component={HomeNavigator} options={{ tabBarLabel: 'Главная' }} />
-      <AppTab.Screen name="CatalogTab" component={CatalogNavigator} options={{ tabBarLabel: 'Каталог' }} />
-      <AppTab.Screen name="ProfileTab" component={ProfileNavigator} options={{ tabBarLabel: 'Профиль' }} />
-      <AppTab.Screen name="HelpTab" component={HelpNavigator} options={{ tabBarLabel: 'Помощь' }} />
+      <AppTab.Screen name="HomeTab" component={HomeNavigator} options={{ tabBarLabel: t('home', language) }} />
+      <AppTab.Screen name="CatalogTab" component={CatalogNavigator} options={{ tabBarLabel: t('catalog', language) }} />
+      <AppTab.Screen name="ProfileTab" component={ProfileNavigator} options={{ tabBarLabel: t('profile', language) }} />
+      <AppTab.Screen name="HelpTab" component={HelpNavigator} options={{ tabBarLabel: t('help', language) }} />
     </AppTab.Navigator>
   )
 }
@@ -143,17 +162,27 @@ function AppTabs() {
 export default function RootNavigator() {
   const { isLoading, isAuthenticated } = useAuth()
 
+  useEffect(() => {
+    setNavigationRef(navigationRef)
+  }, [])
+
   if (isLoading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
-        <ActivityIndicator size="large" color="#1A3C6E" />
-      </View>
+      <>
+        <OfflineBanner />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
+          <ActivityIndicator size="large" color="#1A3C6E" />
+        </View>
+      </>
     )
   }
 
   return (
-    <NavigationContainer>
-      {isAuthenticated ? <AppTabs /> : <AuthNavigator />}
-    </NavigationContainer>
+    <>
+      <OfflineBanner />
+      <NavigationContainer ref={navigationRef}>
+        {isAuthenticated ? <AppTabs /> : <AuthNavigator />}
+      </NavigationContainer>
+    </>
   )
 }

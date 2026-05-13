@@ -5,7 +5,6 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -15,6 +14,10 @@ import { CatalogStackParamList } from '../../navigation/types'
 import { api } from '../../api'
 import { CartItem } from '../../helpers/types'
 import { toastShow } from '../../helpers/toast'
+import { useLanguage } from '../../context/LanguageContext'
+import { t } from '../../utils/t'
+import LoadingScreen from '../../components/LoadingScreen'
+import EmptyState from '../../components/EmptyState'
 
 type Props = NativeStackScreenProps<CatalogStackParamList, 'Cart'>
 
@@ -46,6 +49,7 @@ function formatCountdown(seconds: number) {
 }
 
 export default function CartScreen({ navigation }: Props) {
+  const { language } = useLanguage()
   const [items, setItems] = useState<CartItem[]>([])
   const [loading, setLoading] = useState(true)
   const expiredRef = useRef(false)
@@ -80,27 +84,21 @@ export default function CartScreen({ navigation }: Props) {
       try {
         await api.cart.update(productId, newCount)
       } catch (e: any) {
-        toastShow('Ошибка', e?.message)
+        toastShow(t('error', language), e?.message)
       }
     }, 600)
-  }, [])
+  }, [language])
 
   const removeItem = useCallback(async (productId: number) => {
     try {
       await api.cart.remove(productId)
       setItems((prev) => prev.filter((i) => i.product_id !== productId))
     } catch (e: any) {
-      toastShow('Ошибка', e?.message)
+      toastShow(t('error', language), e?.message)
     }
-  }, [])
+  }, [language])
 
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.center}>
-        <ActivityIndicator color="#1A3C6E" size="large" />
-      </SafeAreaView>
-    )
-  }
+  if (loading) return <LoadingScreen />
 
   const totalBlocks = items.reduce((sum, i) => sum + i.blocks_count, 0)
   const totalAmount = items.reduce((sum, i) => sum + i.blocks_count * i.unit_price, 0)
@@ -108,13 +106,11 @@ export default function CartScreen({ navigation }: Props) {
   if (items.length === 0) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.emptyContainer}>
-          <Ionicons name="bag-outline" size={64} color="#D1D5DB" />
-          <Text style={styles.emptyTitle}>Корзина пуста</Text>
-          <TouchableOpacity style={styles.goToCatalogBtn} onPress={() => navigation.navigate('Catalog')}>
-            <Text style={styles.goToCatalogText}>Перейти в каталог</Text>
-          </TouchableOpacity>
-        </View>
+        <EmptyState
+          icon="bag-outline"
+          title={t('cartEmpty', language)}
+          action={{ label: 'Перейти в каталог', onPress: () => navigation.navigate('Catalog') }}
+        />
       </SafeAreaView>
     )
   }
@@ -125,7 +121,7 @@ export default function CartScreen({ navigation }: Props) {
       {earliestExpiry && countdown > 0 && (
         <View style={styles.timerBanner}>
           <Ionicons name="time-outline" size={16} color="#92400E" />
-          <Text style={styles.timerText}>Резерв истекает через {formatCountdown(countdown)}</Text>
+          <Text style={styles.timerText}>{t('reserveExpires', language)} {formatCountdown(countdown)}</Text>
         </View>
       )}
 
@@ -180,7 +176,7 @@ export default function CartScreen({ navigation }: Props) {
           style={styles.checkoutBtn}
           onPress={() => navigation.navigate('OrderConfirm', { cartItems: items, totalAmount, totalBlocks })}
         >
-          <Text style={styles.checkoutBtnText}>Оформить заказ</Text>
+          <Text style={styles.checkoutBtnText}>{t('checkout', language)}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -189,11 +185,6 @@ export default function CartScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F9FAFB' },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F9FAFB' },
-  emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40, gap: 16 },
-  emptyTitle: { fontSize: 18, fontWeight: '600', color: '#6B7280' },
-  goToCatalogBtn: { backgroundColor: '#1A3C6E', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 24 },
-  goToCatalogText: { color: '#fff', fontWeight: '600', fontSize: 15 },
   timerBanner: { backgroundColor: '#FEF3C7', paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderBottomColor: '#FDE68A' },
   timerText: { color: '#92400E', fontWeight: '600', fontSize: 14 },
   scroll: { padding: 16, paddingBottom: 8 },

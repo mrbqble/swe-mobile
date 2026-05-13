@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView } from 'react-native'
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { ProfileStackParamList } from '../../navigation/types'
 import { api } from '../../api'
 import { toastShow } from '../../helpers/toast'
+import LoadingOverlay from '../../components/LoadingOverlay'
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'ChangePassword'>
 
@@ -61,7 +62,7 @@ export default function ChangePasswordScreen({ navigation }: Props) {
     <>
       <Text style={styles.label}>{label}</Text>
       <View style={styles.pwRow}>
-        <TextInput style={[styles.input, { flex: 1, borderWidth: 0 }]} value={value} onChangeText={onChange} secureTextEntry={!show} autoCapitalize="none" placeholderTextColor="#9CA3AF" />
+        <TextInput style={[styles.input, { flex: 1, borderWidth: 0 }]} value={value} onChangeText={onChange} secureTextEntry={!show} autoCapitalize="none" placeholderTextColor="#9CA3AF" editable={!saving} />
         <TouchableOpacity onPress={onToggle} style={styles.eyeBtn}>
           <Text style={styles.eyeText}>{show ? '🙈' : '👁'}</Text>
         </TouchableOpacity>
@@ -71,6 +72,7 @@ export default function ChangePasswordScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.container}>
+      <LoadingOverlay visible={saving} />
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <Text style={styles.header}>Сменить пароль</Text>
         <PwField label="Текущий пароль" value={current} onChange={setCurrent} show={showCurrent} onToggle={() => setShowCurrent(!showCurrent)} />
@@ -84,11 +86,11 @@ export default function ChangePasswordScreen({ navigation }: Props) {
         </View>
         <Text style={styles.label}>Повторите новый пароль</Text>
         <View style={styles.pwRow}>
-          <TextInput style={[styles.input, { flex: 1, borderWidth: 0 }]} value={confirm} onChangeText={setConfirm} secureTextEntry={!showNew} autoCapitalize="none" placeholderTextColor="#9CA3AF" />
+          <TextInput style={[styles.input, { flex: 1, borderWidth: 0 }]} value={confirm} onChangeText={setConfirm} secureTextEntry={!showNew} autoCapitalize="none" placeholderTextColor="#9CA3AF" editable={!saving} />
         </View>
         {confirm.length > 0 && !matches && <Text style={styles.errorText}>Пароли не совпадают</Text>}
         <TouchableOpacity style={[styles.btn, !canSave && styles.btnDisabled]} onPress={handleSave} disabled={!canSave || saving}>
-          {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Сохранить</Text>}
+          <Text style={styles.btnText}>Сохранить</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

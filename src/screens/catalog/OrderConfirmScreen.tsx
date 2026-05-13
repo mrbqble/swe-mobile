@@ -5,7 +5,6 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   Linking,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -14,6 +13,7 @@ import { CatalogStackParamList } from '../../navigation/types'
 import { api } from '../../api'
 import { IpToo, CartItem } from '../../helpers/types'
 import { toastShow } from '../../helpers/toast'
+import LoadingOverlay from '../../components/LoadingOverlay'
 
 type Props = NativeStackScreenProps<CatalogStackParamList, 'OrderConfirm'>
 
@@ -85,6 +85,7 @@ export default function OrderConfirmScreen({ route, navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.container}>
+      <LoadingOverlay visible={submitting} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.sectionTitle}>Товары</Text>
         {cartItems.map((item: CartItem) => (
@@ -115,15 +116,11 @@ export default function OrderConfirmScreen({ route, navigation }: Props) {
 
       <View style={styles.footer}>
         <TouchableOpacity
-          style={[styles.confirmBtn, submitting && styles.confirmBtnDisabled]}
+          style={styles.confirmBtn}
           onPress={handleConfirm}
           disabled={submitting}
         >
-          {submitting ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.confirmBtnText}>Подтвердить заказ</Text>
-          )}
+          <Text style={styles.confirmBtnText}>Подтвердить заказ</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -149,6 +146,5 @@ const styles = StyleSheet.create({
   radioSub: { fontSize: 12, color: '#9CA3AF', marginTop: 2 },
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E5E7EB', padding: 16 },
   confirmBtn: { backgroundColor: '#1A3C6E', borderRadius: 12, paddingVertical: 15, alignItems: 'center' },
-  confirmBtnDisabled: { backgroundColor: '#9CA3AF' },
   confirmBtnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 })

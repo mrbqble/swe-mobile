@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native'
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { ProfileStackParamList } from '../../navigation/types'
 import { api } from '../../api'
 import { useAuth } from '../../context/AuthContext'
 import { toastShow } from '../../helpers/toast'
+import LoadingOverlay from '../../components/LoadingOverlay'
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'ChangeRefCode'>
 
@@ -46,6 +47,7 @@ export default function ChangeRefCodeScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.container}>
+      <LoadingOverlay visible={saving} />
       <Text style={styles.header}>Изменить код</Text>
       <Text style={styles.note}>Вы можете изменить код один раз. Это действие необратимо.</Text>
       <Text style={styles.label}>Новый код</Text>
@@ -58,6 +60,7 @@ export default function ChangeRefCodeScreen({ navigation }: Props) {
         placeholderTextColor="#9CA3AF"
         maxLength={10}
         autoFocus
+        editable={!saving}
       />
       {!!error && <Text style={styles.errorText}>{error}</Text>}
       <TouchableOpacity
@@ -65,7 +68,7 @@ export default function ChangeRefCodeScreen({ navigation }: Props) {
         onPress={handleSave}
         disabled={!isValid || saving}
       >
-        {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Сохранить</Text>}
+        <Text style={styles.btnText}>Сохранить</Text>
       </TouchableOpacity>
     </SafeAreaView>
   )

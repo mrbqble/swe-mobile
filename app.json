@@ -12,7 +12,17 @@
     },
     "android": {
       "edgeToEdgeEnabled": true,
-      "package": "kz.icare.partner"
-    }
+      "package": "kz.icare.partner",
+      "permissions": ["RECEIVE_BOOT_COMPLETED"]
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#1A3C6E",
+          "sounds": []
+        }
+      ]
+    ]
   }
 }

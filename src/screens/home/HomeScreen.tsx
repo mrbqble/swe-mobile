@@ -5,17 +5,20 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  Share,
   ActivityIndicator,
+  Share,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import * as Clipboard from 'expo-clipboard'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { HomeStackParamList } from '../../navigation/types'
 import { useAuth } from '../../context/AuthContext'
+import { useLanguage } from '../../context/LanguageContext'
+import { t } from '../../utils/t'
 import { api } from '../../api'
 import { Order } from '../../helpers/types'
 import { toastShow } from '../../helpers/toast'
+import EmptyState from '../../components/EmptyState'
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>
 
@@ -50,6 +53,7 @@ function formatAmount(n: number) {
 
 export default function HomeScreen({ navigation }: Props) {
   const { user } = useAuth()
+  const { language } = useLanguage()
   const [orders, setOrders] = useState<Order[]>([])
   const [ordersLoading, setOrdersLoading] = useState(true)
 
@@ -63,8 +67,8 @@ export default function HomeScreen({ navigation }: Props) {
   const copyRefCode = useCallback(async () => {
     if (!user) return
     await Clipboard.setStringAsync(user.ref_code)
-    toastShow('Скопировано', user.ref_code)
-  }, [user])
+    toastShow(t('copy', language), user.ref_code)
+  }, [user, language])
 
   const shareRefCode = useCallback(async () => {
     if (!user) return
@@ -104,7 +108,7 @@ export default function HomeScreen({ navigation }: Props) {
         {/* Header */}
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.greeting}>Привет, {user.first_name}! 👋</Text>
+            <Text style={styles.greeting}>{t('greeting', language)}, {user.first_name}! 👋</Text>
           </View>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials || '?'}</Text>
@@ -127,26 +131,28 @@ export default function HomeScreen({ navigation }: Props) {
 
         {/* Referral code card */}
         <View style={styles.refCard}>
-          <Text style={styles.refLabel}>Ваш реферальный код</Text>
+          <Text style={styles.refLabel}>{t('yourRefCode', language)}</Text>
           <Text style={styles.refCode}>{user.ref_code}</Text>
           <View style={styles.refButtons}>
             <TouchableOpacity style={styles.refBtn} onPress={copyRefCode}>
-              <Text style={styles.refBtnText}>Скопировать</Text>
+              <Text style={styles.refBtnText}>{t('copy', language)}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.refBtn, styles.refBtnSecondary]} onPress={shareRefCode}>
-              <Text style={[styles.refBtnText, styles.refBtnTextSecondary]}>Поделиться</Text>
+              <Text style={[styles.refBtnText, styles.refBtnTextSecondary]}>{t('share', language)}</Text>
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Recent orders */}
-        <Text style={styles.sectionTitle}>Последние заказы</Text>
+        <Text style={styles.sectionTitle}>{t('recentOrders', language)}</Text>
         {ordersLoading ? (
           <ActivityIndicator color="#1A3C6E" style={{ marginTop: 16 }} />
         ) : orders.length === 0 ? (
-          <Text style={styles.emptyOrders}>
-            Заказов ещё нет. Перейдите в каталог, чтобы сделать первый заказ.
-          </Text>
+          <EmptyState
+            icon="receipt-outline"
+            title={t('noOrders', language)}
+            subtitle="Перейдите в каталог, чтобы сделать первый заказ."
+          />
         ) : (
           orders.map((order) => {
             const statusColor = STATUS_COLORS[order.status] ?? '#6B7280'
@@ -239,7 +245,6 @@ const styles = StyleSheet.create({
   refBtnText: { color: '#fff', fontWeight: '600', fontSize: 14 },
   refBtnTextSecondary: { color: '#1A3C6E' },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 12 },
-  emptyOrders: { fontSize: 14, color: '#6B7280', lineHeight: 22 },
   orderRow: {
     flexDirection: 'row',
     backgroundColor: '#fff',

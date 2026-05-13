@@ -6,6 +6,8 @@ import { ProfileStackParamList } from '../../navigation/types'
 import { api } from '../../api'
 import { Session } from '../../helpers/types'
 import { toastShow } from '../../helpers/toast'
+import LoadingScreen from '../../components/LoadingScreen'
+import EmptyState from '../../components/EmptyState'
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'Sessions'>
 
@@ -44,8 +46,14 @@ export default function SessionsScreen({ navigation }: Props) {
     toastShow('Завершены все прочие сессии')
   }
 
-  if (loading) {
-    return <SafeAreaView style={styles.center}><ActivityIndicator color="#1A3C6E" /></SafeAreaView>
+  if (loading) return <LoadingScreen />
+
+  if (sessions.length === 0) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <EmptyState icon="phone-portrait-outline" title="Нет активных сессий" />
+      </SafeAreaView>
+    )
   }
 
   return (
@@ -83,7 +91,6 @@ export default function SessionsScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F9FAFB' },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   scroll: { padding: 16 },
   card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 10, borderWidth: 1, borderColor: '#E5E7EB', flexDirection: 'row', alignItems: 'center', gap: 12 },
   device: { fontSize: 14, fontWeight: '600', color: '#111827', marginBottom: 2 },
