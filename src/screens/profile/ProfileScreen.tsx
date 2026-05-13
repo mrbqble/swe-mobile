@@ -6,12 +6,15 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
+  Modal,
+  Pressable,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { ProfileStackParamList } from '../../navigation/types'
 import { useAuth } from '../../context/AuthContext'
+import { useLanguage } from '../../context/LanguageContext'
 import { api } from '../../api'
 import { IpToo } from '../../helpers/types'
 
@@ -39,7 +42,11 @@ function SectionHeader({ title }: { title: string }) {
 
 export default function ProfileScreen({ navigation }: Props) {
   const { user, logout } = useAuth()
+  const { language, setLanguage } = useLanguage()
   const [ipToo, setIpToo] = useState<IpToo | null | undefined>(undefined)
+  const [showLangModal, setShowLangModal] = useState(false)
+
+  const LANG_LABELS: Record<'ru' | 'kz', string> = { ru: 'Русский', kz: 'Қазақша' }
 
   useEffect(() => {
     api.ipToo.get().then(setIpToo).catch(() => setIpToo(null))
@@ -150,6 +157,18 @@ export default function ProfileScreen({ navigation }: Props) {
           )}
         </View>
 
+        {/* Settings */}
+        <SectionHeader title="Настройки" />
+        <View style={styles.section}>
+          <TouchableOpacity style={styles.row} onPress={() => setShowLangModal(true)}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowLabel}>Язык</Text>
+              <Text style={styles.rowValue}>{LANG_LABELS[language]}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+          </TouchableOpacity>
+        </View>
+
         {/* Security */}
         <SectionHeader title="Безопасность" />
         <View style={styles.section}>
@@ -175,6 +194,40 @@ export default function ProfileScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* Language picker modal */}
+      <Modal
+        visible={showLangModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowLangModal(false)}
+      >
+        {/*
+          Two-layer layout:
+          1. Backdrop Pressable (absoluteFill, rendered first → lower z-index)
+             — closes the modal when tapped outside the sheet.
+          2. Sheet View (normal flow, rendered after → higher z-index)
+             — captures all its own touches, never lets them reach the backdrop.
+        */}
+        <View style={styles.modalRoot}>
+          <Pressable style={styles.modalBackdrop} onPress={() => setShowLangModal(false)} />
+          <View style={styles.modalSheet}>
+            <Text style={styles.modalTitle}>Язык / Тіл</Text>
+            {(['ru', 'kz'] as const).map((lang) => (
+              <TouchableOpacity
+                key={lang}
+                style={[styles.modalOption, language === lang && styles.modalOptionActive]}
+                onPress={() => { setLanguage(lang); setShowLangModal(false) }}
+              >
+                <Text style={[styles.modalOptionText, language === lang && styles.modalOptionTextActive]}>
+                  {LANG_LABELS[lang]}
+                </Text>
+                {language === lang && <Ionicons name="checkmark" size={18} color="#1A3C6E" />}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   )
 }
@@ -212,4 +265,12 @@ const styles = StyleSheet.create({
   ipBadge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   ipBadgeText: { fontSize: 12, fontWeight: '600' },
   rejectReason: { fontSize: 13, color: '#EF4444', paddingHorizontal: 16, paddingBottom: 8 },
+  modalRoot: { flex: 1, justifyContent: 'flex-end' },
+  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)' },
+  modalSheet: { backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 36 },
+  modalTitle: { fontSize: 14, fontWeight: '600', color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 16 },
+  modalOption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  modalOptionActive: {},
+  modalOptionText: { fontSize: 16, color: '#111827' },
+  modalOptionTextActive: { fontWeight: '700', color: '#1A3C6E' },
 })

@@ -16,7 +16,11 @@ import {
   CatalogStackParamList,
   ProfileStackParamList,
   HelpStackParamList,
+  OnboardingStackParamList,
 } from './types'
+
+// Onboarding screen
+import LanguageSelectScreen from '../screens/onboarding/LanguageSelectScreen'
 
 // Auth screens
 import WelcomeScreen from '../screens/auth/WelcomeScreen'
@@ -55,6 +59,7 @@ import HelpScreen from '../screens/help/HelpScreen'
 import OfflineBanner from '../components/OfflineBanner'
 import ErrorBoundary from '../components/ErrorBoundary'
 
+const OnboardingStack = createNativeStackNavigator<OnboardingStackParamList>()
 const AuthStack = createNativeStackNavigator<AuthStackParamList>()
 const AppTab = createBottomTabNavigator<AppTabParamList>()
 const HomeStack = createNativeStackNavigator<HomeStackParamList>()
@@ -161,18 +166,34 @@ function AppTabs() {
 
 export default function RootNavigator() {
   const { isLoading, isAuthenticated } = useAuth()
+  const { isLoaded: langLoaded, isSet: langSet } = useLanguage()
 
   useEffect(() => {
     setNavigationRef(navigationRef)
   }, [])
 
-  if (isLoading) {
+  // Wait for BOTH auth session restore and AsyncStorage language check
+  if (isLoading || !langLoaded) {
     return (
       <>
         <OfflineBanner />
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
           <ActivityIndicator size="large" color="#1A3C6E" />
         </View>
+      </>
+    )
+  }
+
+  // First launch — no language stored yet
+  if (!langSet) {
+    return (
+      <>
+        <OfflineBanner />
+        <NavigationContainer>
+          <OnboardingStack.Navigator screenOptions={{ headerShown: false }}>
+            <OnboardingStack.Screen name="LanguageSelect" component={LanguageSelectScreen} />
+          </OnboardingStack.Navigator>
+        </NavigationContainer>
       </>
     )
   }
