@@ -1,33 +1,51 @@
-// Simple API adapter chooser. Set `USE_MOCK=true` to use in-memory mocks for UI-only development.
-import Config from '../config'
+import { get, post, patch } from './httpClient'
 
-const { USE_MOCK } = Config
+export interface RegisterData {
+  phone: string
+  first_name: string
+  last_name?: string
+  patronymic?: string
+  dob: string
+  email: string
+  password: string
+  city: string
+  ref_code: string
+  consent: boolean
+}
 
-import * as CatalogMock from './catalog.mock'
-import * as CatalogHttp from './catalog.http'
-import * as ProductMock from './product.mock'
-import * as ProductHttp from './product.http'
-import * as CartMock from './cart.mock'
-import * as CartHttp from './cart.http'
-import * as LinkedMock from './linkedSuppliers.mock'
-import * as LinkedHttp from './linkedSuppliers.http'
-import * as SuppliersMock from './suppliers.mock'
-import * as SuppliersHttp from './suppliers.http'
-import * as OrdersMock from './orders.mock'
-import * as OrdersHttp from './orders.http'
-import * as ComplaintsMock from './complaints.mock'
-import * as ComplaintsHttp from './complaints.http'
-import * as AuthMock from './auth.mock'
-import * as AuthHttp from './auth.http'
-import * as ChatMock from './chat.mock'
-import * as ChatHttp from './chat.http'
+export interface UpdateProfileData {
+  first_name?: string
+  last_name?: string
+  patronymic?: string
+  dob?: string
+  email?: string
+  city?: string
+  avatar_url?: string
+}
 
-export const catalog = USE_MOCK ? CatalogMock : CatalogHttp
-export const product = USE_MOCK ? ProductMock : ProductHttp
-export const cart = USE_MOCK ? CartMock : CartHttp
-export const linkedSuppliers = USE_MOCK ? LinkedMock : LinkedHttp
-export const suppliers = USE_MOCK ? SuppliersMock : SuppliersHttp
-export const orders = USE_MOCK ? OrdersMock : OrdersHttp
-export const complaints = USE_MOCK ? ComplaintsMock : ComplaintsHttp
-export const auth = USE_MOCK ? AuthMock : AuthHttp
-export const chat = USE_MOCK ? ChatMock : ChatHttp
+export const api = {
+  auth: {
+    sendOtp: (phone: string) =>
+      post('/auth/send-otp', { phone }),
+    verifyOtp: (phone: string, code: string) =>
+      post('/auth/verify-otp', { phone, code }),
+    register: (data: RegisterData) =>
+      post('/auth/register', data),
+    login: (phone: string, password: string) =>
+      post('/auth/login', { phone, password }),
+    refresh: (refreshToken: string) =>
+      post('/auth/refresh', { refresh_token: refreshToken }),
+    logout: () =>
+      post('/auth/logout'),
+  },
+  user: {
+    me: () =>
+      get('/users/me'),
+    update: (data: Partial<UpdateProfileData>) =>
+      patch('/users/me', data),
+    registerPushToken: (token: string) =>
+      post('/users/me/push-token', { token }),
+    confirmEmail: (code: string) =>
+      post('/users/me/email-confirm', { code }),
+  },
+}
