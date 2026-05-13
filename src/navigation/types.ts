@@ -1,5 +1,9 @@
 import { AuthTokens, UserProfile, CartItem } from '../helpers/types'
 
+export type OnboardingStackParamList = {
+  LanguageSelect: undefined
+}
+
 export interface Step1Data {
   first_name: string
   last_name?: string
