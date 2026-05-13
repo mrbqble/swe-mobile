@@ -27,13 +27,19 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [isSet, setIsSet] = useState(false)
 
   useEffect(() => {
-    AsyncStorage.getItem(LANG_KEY).then((v) => {
-      if (v === 'ru' || v === 'kz') {
-        setLangState(v)
-        setIsSet(true)
-      }
-      setIsLoaded(true)
-    })
+    AsyncStorage.getItem(LANG_KEY)
+      .then((v) => {
+        if (v === 'ru' || v === 'kz') {
+          setLangState(v)
+          setIsSet(true)
+        }
+      })
+      .catch(() => {
+        // Storage unavailable — fall back to default 'ru', treat as unset
+      })
+      .finally(() => {
+        setIsLoaded(true)
+      })
   }, [])
 
   function setLanguage(lang: Language) {

@@ -46,7 +46,7 @@ export default function ProfileScreen({ navigation }: Props) {
   const [ipToo, setIpToo] = useState<IpToo | null | undefined>(undefined)
   const [showLangModal, setShowLangModal] = useState(false)
 
-  const LANG_LABELS: Record<string, string> = { ru: 'Русский', kz: 'Қазақша' }
+  const LANG_LABELS: Record<'ru' | 'kz', string> = { ru: 'Русский', kz: 'Қазақша' }
 
   useEffect(() => {
     api.ipToo.get().then(setIpToo).catch(() => setIpToo(null))
@@ -202,7 +202,15 @@ export default function ProfileScreen({ navigation }: Props) {
         animationType="fade"
         onRequestClose={() => setShowLangModal(false)}
       >
-        <Pressable style={styles.modalBackdrop} onPress={() => setShowLangModal(false)}>
+        {/*
+          Two-layer layout:
+          1. Backdrop Pressable (absoluteFill, rendered first → lower z-index)
+             — closes the modal when tapped outside the sheet.
+          2. Sheet View (normal flow, rendered after → higher z-index)
+             — captures all its own touches, never lets them reach the backdrop.
+        */}
+        <View style={styles.modalRoot}>
+          <Pressable style={styles.modalBackdrop} onPress={() => setShowLangModal(false)} />
           <View style={styles.modalSheet}>
             <Text style={styles.modalTitle}>Язык / Тіл</Text>
             {(['ru', 'kz'] as const).map((lang) => (
@@ -218,7 +226,7 @@ export default function ProfileScreen({ navigation }: Props) {
               </TouchableOpacity>
             ))}
           </View>
-        </Pressable>
+        </View>
       </Modal>
     </SafeAreaView>
   )
@@ -257,7 +265,8 @@ const styles = StyleSheet.create({
   ipBadge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   ipBadgeText: { fontSize: 12, fontWeight: '600' },
   rejectReason: { fontSize: 13, color: '#EF4444', paddingHorizontal: 16, paddingBottom: 8 },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
+  modalRoot: { flex: 1, justifyContent: 'flex-end' },
+  modalBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)' },
   modalSheet: { backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 36 },
   modalTitle: { fontSize: 14, fontWeight: '600', color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 16 },
   modalOption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
