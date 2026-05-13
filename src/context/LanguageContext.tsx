@@ -26,7 +26,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   function setLanguage(lang: Language) {
     setLangState(lang)
-    AsyncStorage.setItem(LANG_KEY, lang)
+    AsyncStorage.setItem(LANG_KEY, lang).catch(() => {})
   }
 
   return (

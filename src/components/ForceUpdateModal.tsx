@@ -5,9 +5,12 @@ import { config } from '../config'
 type Props = { visible: boolean }
 
 export default function ForceUpdateModal({ visible }: Props) {
-  function openStore() {
+  async function openStore() {
     const url = Platform.OS === 'ios' ? config.appStoreUrl : config.playStoreUrl
-    Linking.openURL(url)
+    const canOpen = await Linking.canOpenURL(url).catch(() => false)
+    if (canOpen) {
+      await Linking.openURL(url).catch(() => {})
+    }
   }
 
   return (

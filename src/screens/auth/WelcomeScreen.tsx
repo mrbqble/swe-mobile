@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import {
   View,
   Text,
@@ -9,7 +9,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { AuthStackParamList } from '../../navigation/types'
-import { Language } from '../../helpers/types'
 import { useLanguage } from '../../context/LanguageContext'
 import { t } from '../../utils/t'
 

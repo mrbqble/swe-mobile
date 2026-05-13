@@ -42,7 +42,10 @@ export default function OrderConfirmScreen({ route, navigation }: Props) {
     setSubmitting(true)
     const idempotencyKey = Math.random().toString(36).slice(2) + Date.now()
     try {
-      const order = await api.orders.create(idempotencyKey)
+      const order = await api.orders.create(idempotencyKey, {
+        delivery_method: deliveryMethod,
+        total_blocks: totalBlocks,
+      })
       const orderId = order.id ?? order.order_id
       const payRes = await api.payment.initiate(orderId, payMethod)
       if (payMethod === 'kaspi' && payRes?.payment_url) {

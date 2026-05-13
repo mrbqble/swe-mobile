@@ -14,6 +14,7 @@ type Props = NativeStackScreenProps<ProfileStackParamList, 'Sessions'>
 export default function SessionsScreen({ navigation }: Props) {
   const [sessions, setSessions] = useState<Session[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [deletingId, setDeletingId] = useState<number | null>(null)
 
   async function fetchSessions() {
@@ -22,7 +23,12 @@ export default function SessionsScreen({ navigation }: Props) {
   }
 
   useEffect(() => {
-    fetchSessions().catch(() => {}).finally(() => setLoading(false))
+    fetchSessions()
+      .catch(() => {
+        setLoadError(true)
+        toastShow('Ошибка', 'Не удалось загрузить сессии')
+      })
+      .finally(() => setLoading(false))
   }, [])
 
   async function deleteSession(id: number) {
@@ -47,6 +53,14 @@ export default function SessionsScreen({ navigation }: Props) {
   }
 
   if (loading) return <LoadingScreen />
+
+  if (loadError) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <EmptyState icon="alert-circle-outline" title="Не удалось загрузить сессии" subtitle="Проверьте соединение и попробуйте позже." />
+      </SafeAreaView>
+    )
+  }
 
   if (sessions.length === 0) {
     return (

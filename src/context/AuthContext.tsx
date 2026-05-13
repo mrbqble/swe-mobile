@@ -24,6 +24,8 @@ function reducer(state: AuthState, action: AuthAction): AuthState {
       return { user: null, isAuthenticated: false, isLoading: false }
     case 'SET_LOADING':
       return { ...state, isLoading: action.loading }
+    default:
+      return state
   }
 }
 

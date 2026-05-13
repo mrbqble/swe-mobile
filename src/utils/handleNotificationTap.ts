@@ -1,11 +1,10 @@
-import { createNavigationContainerRef, CommonActions } from '@react-navigation/native'
-import { AppTabParamList } from '../navigation/types'
+import { CommonActions } from '@react-navigation/native'
 
-type NavRef = ReturnType<typeof createNavigationContainerRef<AppTabParamList>>
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let _ref: any = null
 
-let _ref: NavRef | null = null
-
-export function setNavigationRef(ref: NavRef) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function setNavigationRef(ref: any) {
   _ref = ref
 }
 

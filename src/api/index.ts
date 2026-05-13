@@ -65,8 +65,8 @@ export const api = {
     clear: () => del('/cart'),
   },
   orders: {
-    create: (idempotencyKey: string) =>
-      post('/orders', { idempotency_key: idempotencyKey }),
+    create: (idempotencyKey: string, payload?: { delivery_method?: string; total_blocks?: number }) =>
+      post('/orders', { idempotency_key: idempotencyKey, ...payload }),
     list: (params?: { page?: number; limit?: number }) =>
       get('/orders', { params: params as Record<string, string> | undefined }),
     get: (id: number) =>
