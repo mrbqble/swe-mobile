@@ -3,6 +3,7 @@ import { UserProfile, AuthTokens } from '../helpers/types'
 import { saveTokens, clearTokens, getAccessToken } from '../api/token'
 import { api } from '../api/index'
 import emitter from '../helpers/events'
+import { registerPushToken } from '../utils/registerPushToken'
 
 interface AuthState {
   user: UserProfile | null
@@ -46,6 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (token) {
           const user = await api.user.me()
           dispatch({ type: 'SET_USER', user })
+          registerPushToken()
         } else {
           dispatch({ type: 'SET_LOADING', loading: false })
         }
@@ -66,6 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   async function login(tokens: AuthTokens, user: UserProfile) {
     await saveTokens(tokens.access_token, tokens.refresh_token)
     dispatch({ type: 'SET_USER', user })
+    registerPushToken()
   }
 
   async function logout() {

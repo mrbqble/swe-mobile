@@ -1,4 +1,4 @@
-import { get, post, patch } from './httpClient'
+import { get, post, patch, del } from './httpClient'
 
 export interface RegisterData {
   phone: string
@@ -47,5 +47,63 @@ export const api = {
       post('/users/me/push-token', { token }),
     confirmEmail: (code: string) =>
       post('/users/me/email-confirm', { code }),
+  },
+  products: {
+    list: (params?: { page?: number; limit?: number; search?: string }) =>
+      get('/products', { params: params as Record<string, string> | undefined }),
+    get: (id: number) =>
+      get(`/products/${id}`),
+  },
+  cart: {
+    get: () => get('/cart'),
+    add: (productId: number, blocksCount: number) =>
+      post('/cart', { product_id: productId, blocks_count: blocksCount }),
+    update: (productId: number, blocksCount: number) =>
+      patch(`/cart/${productId}`, { blocks_count: blocksCount }),
+    remove: (productId: number) =>
+      del(`/cart/${productId}`),
+    clear: () => del('/cart'),
+  },
+  orders: {
+    create: (idempotencyKey: string) =>
+      post('/orders', { idempotency_key: idempotencyKey }),
+    list: (params?: { page?: number; limit?: number }) =>
+      get('/orders', { params: params as Record<string, string> | undefined }),
+    get: (id: number) =>
+      get(`/orders/${id}`),
+  },
+  payment: {
+    initiate: (orderId: number, method: 'kaspi' | 'cash' | 'invoice') =>
+      post('/payments/initiate', { order_id: orderId, method }),
+  },
+  profile: {
+    changePassword: (currentPassword: string, newPassword: string) =>
+      post('/users/me/change-password', {
+        current_password: currentPassword,
+        new_password: newPassword,
+      }),
+    sessions: () => get('/users/me/sessions'),
+    deleteSession: (sessionId: number) =>
+      del(`/users/me/sessions/${sessionId}`),
+    changeRefCode: (newCode: string) =>
+      post('/users/me/ref-code', { new_code: newCode }),
+    confirmEmail: (code: string) =>
+      post('/users/me/email-confirm', { code }),
+    requestDelete: () => post('/users/me/delete-request'),
+    confirmDelete: (code: string) =>
+      post('/users/me/delete-confirm', { code }),
+  },
+  ipToo: {
+    get: () => get('/users/me/ip-too'),
+    bind: (iinBin: string) =>
+      post('/users/me/ip-too', { iin_bin: iinBin }),
+    remove: () => del('/users/me/ip-too'),
+  },
+  faq: {
+    list: () => get('/faq'),
+  },
+  support: {
+    suggest: (text: string) =>
+      post('/support/suggestions', { text }),
   },
 }

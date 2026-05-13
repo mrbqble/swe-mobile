@@ -6,8 +6,16 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { Ionicons } from '@expo/vector-icons'
 
 import { useAuth } from '../context/AuthContext'
-import { AuthStackParamList, AppTabParamList } from './types'
+import {
+  AuthStackParamList,
+  AppTabParamList,
+  HomeStackParamList,
+  CatalogStackParamList,
+  ProfileStackParamList,
+  HelpStackParamList,
+} from './types'
 
+// Auth screens
 import WelcomeScreen from '../screens/auth/WelcomeScreen'
 import PhoneScreen from '../screens/auth/PhoneScreen'
 import OtpScreen from '../screens/auth/OtpScreen'
@@ -17,13 +25,35 @@ import RegisterStep2Screen from '../screens/auth/RegisterStep2Screen'
 import RegisterStep3Screen from '../screens/auth/RegisterStep3Screen'
 import EmailConfirmScreen from '../screens/auth/EmailConfirmScreen'
 
+// Home tab screens
 import HomeScreen from '../screens/home/HomeScreen'
+import OrderDetailScreen from '../screens/home/OrderDetailScreen'
+
+// Catalog tab screens
 import CatalogScreen from '../screens/catalog/CatalogScreen'
+import ProductDetailScreen from '../screens/catalog/ProductDetailScreen'
+import CartScreen from '../screens/catalog/CartScreen'
+import OrderConfirmScreen from '../screens/catalog/OrderConfirmScreen'
+import OrderSuccessScreen from '../screens/catalog/OrderSuccessScreen'
+
+// Profile tab screens
 import ProfileScreen from '../screens/profile/ProfileScreen'
+import EditFieldScreen from '../screens/profile/EditFieldScreen'
+import ChangeRefCodeScreen from '../screens/profile/ChangeRefCodeScreen'
+import IpTooScreen from '../screens/profile/IpTooScreen'
+import ChangePasswordScreen from '../screens/profile/ChangePasswordScreen'
+import SessionsScreen from '../screens/profile/SessionsScreen'
+import DeleteAccountScreen from '../screens/profile/DeleteAccountScreen'
+
+// Help tab screens
 import HelpScreen from '../screens/help/HelpScreen'
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>()
 const AppTab = createBottomTabNavigator<AppTabParamList>()
+const HomeStack = createNativeStackNavigator<HomeStackParamList>()
+const CatalogStack = createNativeStackNavigator<CatalogStackParamList>()
+const ProfileStack = createNativeStackNavigator<ProfileStackParamList>()
+const HelpStack = createNativeStackNavigator<HelpStackParamList>()
 
 function AuthNavigator() {
   return (
@@ -40,6 +70,49 @@ function AuthNavigator() {
   )
 }
 
+function HomeNavigator() {
+  return (
+    <HomeStack.Navigator>
+      <HomeStack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
+      <HomeStack.Screen name="OrderDetail" component={OrderDetailScreen} options={{ title: 'Заказ', headerBackTitle: 'Назад' }} />
+    </HomeStack.Navigator>
+  )
+}
+
+function CatalogNavigator() {
+  return (
+    <CatalogStack.Navigator>
+      <CatalogStack.Screen name="Catalog" component={CatalogScreen} options={{ headerShown: false }} />
+      <CatalogStack.Screen name="ProductDetail" component={ProductDetailScreen} options={{ title: 'Товар', headerBackTitle: 'Назад' }} />
+      <CatalogStack.Screen name="Cart" component={CartScreen} options={{ title: 'Корзина', headerBackTitle: 'Назад' }} />
+      <CatalogStack.Screen name="OrderConfirm" component={OrderConfirmScreen} options={{ title: 'Оформление заказа', headerBackTitle: 'Назад' }} />
+      <CatalogStack.Screen name="OrderSuccess" component={OrderSuccessScreen} options={{ headerShown: false }} />
+    </CatalogStack.Navigator>
+  )
+}
+
+function ProfileNavigator() {
+  return (
+    <ProfileStack.Navigator>
+      <ProfileStack.Screen name="Profile" component={ProfileScreen} options={{ headerShown: false }} />
+      <ProfileStack.Screen name="EditField" component={EditFieldScreen} options={({ route }: { route: { params: { label: string } } }) => ({ title: route.params.label, headerBackTitle: 'Назад' })} />
+      <ProfileStack.Screen name="ChangeRefCode" component={ChangeRefCodeScreen} options={{ title: 'Изменить код', headerBackTitle: 'Назад' }} />
+      <ProfileStack.Screen name="IpToo" component={IpTooScreen} options={{ title: 'ИП / ТОО', headerBackTitle: 'Назад' }} />
+      <ProfileStack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Сменить пароль', headerBackTitle: 'Назад' }} />
+      <ProfileStack.Screen name="Sessions" component={SessionsScreen} options={{ title: 'Активные сессии', headerBackTitle: 'Назад' }} />
+      <ProfileStack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: 'Удаление аккаунта', headerBackTitle: 'Назад' }} />
+    </ProfileStack.Navigator>
+  )
+}
+
+function HelpNavigator() {
+  return (
+    <HelpStack.Navigator>
+      <HelpStack.Screen name="Help" component={HelpScreen} options={{ headerShown: false }} />
+    </HelpStack.Navigator>
+  )
+}
+
 function AppTabs() {
   return (
     <AppTab.Navigator
@@ -50,19 +123,19 @@ function AppTabs() {
         tabBarStyle: { backgroundColor: '#fff' },
         tabBarIcon: ({ color, size }: { color: string; size: number }) => {
           const icons: Record<string, keyof typeof Ionicons.glyphMap> = {
-            Home: 'home-outline',
-            Catalog: 'cube-outline',
-            Profile: 'person-outline',
-            Help: 'help-circle-outline',
+            HomeTab: 'home-outline',
+            CatalogTab: 'cube-outline',
+            ProfileTab: 'person-outline',
+            HelpTab: 'help-circle-outline',
           }
           return <Ionicons name={icons[route.name] ?? 'ellipse-outline'} size={size} color={color} />
         },
       })}
     >
-      <AppTab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: 'Главная' }} />
-      <AppTab.Screen name="Catalog" component={CatalogScreen} options={{ tabBarLabel: 'Каталог' }} />
-      <AppTab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: 'Профиль' }} />
-      <AppTab.Screen name="Help" component={HelpScreen} options={{ tabBarLabel: 'Помощь' }} />
+      <AppTab.Screen name="HomeTab" component={HomeNavigator} options={{ tabBarLabel: 'Главная' }} />
+      <AppTab.Screen name="CatalogTab" component={CatalogNavigator} options={{ tabBarLabel: 'Каталог' }} />
+      <AppTab.Screen name="ProfileTab" component={ProfileNavigator} options={{ tabBarLabel: 'Профиль' }} />
+      <AppTab.Screen name="HelpTab" component={HelpNavigator} options={{ tabBarLabel: 'Помощь' }} />
     </AppTab.Navigator>
   )
 }
