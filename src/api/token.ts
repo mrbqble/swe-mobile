@@ -1,25 +1,22 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store'
 
-const ACCESS_TOKEN_KEY = 'APP_ACCESS_TOKEN';
-const REFRESH_TOKEN_KEY = 'APP_REFRESH_TOKEN';
+const ACCESS_KEY = 'icare_access_token'
+const REFRESH_KEY = 'icare_refresh_token'
 
-export async function setTokens(accessToken: string | null, refreshToken?: string | null) {
-  if (accessToken) await AsyncStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-  else await AsyncStorage.removeItem(ACCESS_TOKEN_KEY);
-
-  if (refreshToken) await AsyncStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-  else await AsyncStorage.removeItem(REFRESH_TOKEN_KEY);
+export async function saveTokens(accessToken: string, refreshToken: string): Promise<void> {
+  await SecureStore.setItemAsync(ACCESS_KEY, accessToken)
+  await SecureStore.setItemAsync(REFRESH_KEY, refreshToken)
 }
 
 export async function getAccessToken(): Promise<string | null> {
-  return AsyncStorage.getItem(ACCESS_TOKEN_KEY);
+  return SecureStore.getItemAsync(ACCESS_KEY)
 }
 
 export async function getRefreshToken(): Promise<string | null> {
-  return AsyncStorage.getItem(REFRESH_TOKEN_KEY);
+  return SecureStore.getItemAsync(REFRESH_KEY)
 }
 
-export async function clearTokens() {
-  await AsyncStorage.removeItem(ACCESS_TOKEN_KEY);
-  await AsyncStorage.removeItem(REFRESH_TOKEN_KEY);
+export async function clearTokens(): Promise<void> {
+  await SecureStore.deleteItemAsync(ACCESS_KEY)
+  await SecureStore.deleteItemAsync(REFRESH_KEY)
 }
