@@ -11,8 +11,15 @@ type Props = NativeStackScreenProps<ProfileStackParamList, 'DeleteAccount'>
 
 const CODE_LENGTH = 6
 
+function parseCountryCode(phone: string): string {
+  if (phone.startsWith('+996')) return '+996'
+  if (phone.startsWith('+998')) return '+998'
+  if (phone.startsWith('+992')) return '+992'
+  return '+7'
+}
+
 export default function DeleteAccountScreen({ navigation }: Props) {
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
   const [stage, setStage] = useState<'warning' | 'otp'>('warning')
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(''))
   const [error, setError] = useState('')
@@ -20,9 +27,10 @@ export default function DeleteAccountScreen({ navigation }: Props) {
   const inputs = useRef<Array<TextInput | null>>([])
 
   async function requestCode() {
+    if (!user) return
     setLoading(true)
     try {
-      await api.profile.requestDelete()
+      await api.profile.requestDelete(user.phone, parseCountryCode(user.phone))
       setStage('otp')
     } catch (e: any) {
       toastShow('Ошибка', e?.message)

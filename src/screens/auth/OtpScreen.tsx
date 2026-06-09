@@ -19,7 +19,7 @@ const CODE_LENGTH = 6
 const RESEND_COOLDOWN = 60
 
 export default function OtpScreen({ route, navigation }: Props) {
-  const { phone, mode } = route.params
+  const { phone, country_code, mode } = route.params
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(''))
   const [error, setError] = useState('')
   const [attempts, setAttempts] = useState(0)
@@ -37,13 +37,9 @@ export default function OtpScreen({ route, navigation }: Props) {
     if (loading) return
     setLoading(true)
     setError('')
+    let res: any
     try {
-      const res = await api.auth.verifyOtp(phone, code)
-      if (!res.is_registered && mode === 'register') {
-        navigation.replace('RegisterStep1', { phone })
-      } else {
-        navigation.replace('Login', { phone })
-      }
+      res = await api.auth.verifyOtp(phone, code, mode)
     } catch (e: any) {
       const next = attempts + 1
       setAttempts(next)
@@ -52,8 +48,47 @@ export default function OtpScreen({ route, navigation }: Props) {
       if (next >= 3) {
         setError('Слишком много попыток. Попробуйте через 15 минут.')
       } else {
-        setError('Неверный код. Попробуйте ещё раз.')
+        setError(e?.message ?? 'Неверный код. Попробуйте ещё раз.')
       }
+      setLoading(false)
+      return
+    }
+
+    try {
+      if (!res.verified) {
+        const next = attempts + 1
+        setAttempts(next)
+        setDigits(Array(CODE_LENGTH).fill(''))
+        inputs.current[0]?.focus()
+        setError(next >= 3 ? 'Слишком много попыток. Попробуйте через 15 минут.' : 'Неверный код. Попробуйте ещё раз.')
+        return
+      }
+
+      if (mode === 'register') {
+        if (!res.is_registered) {
+          navigation.replace('RegisterStep1', { phone, country_code })
+        } else if (res.account_state === 'email_unconfirmed') {
+          setError('Email не подтверждён. Войдите через Вход.')
+        } else if (res.account_state === 'blocked') {
+          setError('Аккаунт заблокирован. Обратитесь в поддержку.')
+        } else {
+          navigation.navigate('Login', { phone })
+        }
+      } else if (mode === 'login') {
+        if (!res.is_registered) {
+          setError('Аккаунт не найден. Сначала зарегистрируйтесь.')
+          setDigits(Array(CODE_LENGTH).fill(''))
+          inputs.current[0]?.focus()
+        } else if (res.account_state === 'blocked') {
+          setError('Аккаунт заблокирован. Обратитесь в поддержку.')
+        } else {
+          navigation.navigate('Login', { phone })
+        }
+      } else if (mode === 'forgot') {
+        toastShow('ОТП подтверждён', 'Функция сброса пароля в разработке')
+      }
+    } catch (e: any) {
+      toastShow('Ошибка', e?.message ?? 'Что-то пошло не так')
     } finally {
       setLoading(false)
     }
@@ -81,7 +116,7 @@ export default function OtpScreen({ route, navigation }: Props) {
 
   async function resend() {
     try {
-      await api.auth.sendOtp(phone)
+      await api.auth.sendOtp(phone, country_code, mode)
       setTimer(RESEND_COOLDOWN)
       setAttempts(0)
       setError('')

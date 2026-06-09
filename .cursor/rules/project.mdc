@@ -1,0 +1,46 @@
+---
+description: swe-mobile — Expo React Native app, stack and conventions
+alwaysApply: true
+---
+
+# swe-mobile — Expo React Native
+
+## Stack
+- **Framework:** React Native + Expo SDK 54
+- **Navigation:** React Navigation v7 (bottom tabs)
+- **Storage:** AsyncStorage
+- **HTTP:** axios
+- **TypeScript:** yes
+- **Build:** EAS (Expo Application Services)
+
+## Commands
+```bash
+expo start           # dev server
+npx expo start --tunnel   # tunnel mode (for physical devices behind NAT)
+expo start --android
+expo start --ios
+```
+
+## Project structure
+```
+src/           # All app source code
+app.json       # Expo config
+tsconfig.json
+```
+
+## Key conventions
+- Functional components only
+- React Navigation for all screen transitions — no manual routing
+- AsyncStorage for local persistence
+- axios for all HTTP calls — create a configured instance in `src/services/` or `src/api/`
+- `src/` — colocate components, screens, hooks, services
+
+## Expo build targets
+- Development: `expo start` with dev client
+- Production: EAS Build (`eas build --profile production`)
+- OTA updates: `eas update` (no store review for JS changes)
+
+## TypeScript
+- Strict mode preferred
+- Type all navigation params via React Navigation type helpers
+- No `any` without explicit comment

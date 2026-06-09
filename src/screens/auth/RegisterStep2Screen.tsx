@@ -25,7 +25,7 @@ function check(pw: string) {
 }
 
 export default function RegisterStep2Screen({ route, navigation }: Props) {
-  const { phone, step1Data } = route.params
+  const { phone, country_code, step1Data } = route.params
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [showPw, setShowPw] = useState(false)
@@ -38,7 +38,7 @@ export default function RegisterStep2Screen({ route, navigation }: Props) {
 
   function handleNext() {
     if (!canContinue) return
-    navigation.navigate('RegisterStep3', { phone, step1Data, password })
+    navigation.navigate('RegisterStep3', { phone, country_code, step1Data, password })
   }
 
   const RuleRow = ({ ok, label }: { ok: boolean; label: string }) => (

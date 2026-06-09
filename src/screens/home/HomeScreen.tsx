@@ -47,8 +47,8 @@ const STATUS_LABELS: Record<string, string> = {
   cancelled: 'Отменён',
 }
 
-function formatAmount(n: number) {
-  return n.toLocaleString('ru-RU') + ' ₸'
+function formatAmount(n: number | undefined | null) {
+  return (n ?? 0).toLocaleString('ru-RU') + ' ₸'
 }
 
 export default function HomeScreen({ navigation }: Props) {
@@ -118,7 +118,7 @@ export default function HomeScreen({ navigation }: Props) {
         {/* Status card */}
         <View style={styles.statusCard}>
           <Text style={styles.tierLabel}>{tierLabel}</Text>
-          <Text style={styles.teamVolume}>Объём команды: {user.team_volume.toLocaleString('ru-RU')} блоков</Text>
+          <Text style={styles.teamVolume}>Объём команды: {(user.team_volume ?? 0).toLocaleString('ru-RU')} блоков</Text>
           {nextTierLabel && (
             <View style={styles.progressSection}>
               <Text style={styles.nextTier}>Следующий уровень: {nextTierLabel}</Text>

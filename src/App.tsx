@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { Keyboard, TouchableWithoutFeedback, View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import * as Notifications from 'expo-notifications'
 import { AuthProvider } from './context/AuthContext'
@@ -37,9 +38,13 @@ export default function App() {
     <SafeAreaProvider>
       <LanguageProvider>
         <AuthProvider>
-          <RootNavigator />
-          <ToastHost />
-          <ForceUpdateModal visible={forceUpdate} />
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            <View style={{ flex: 1 }}>
+              <RootNavigator />
+              <ToastHost />
+              <ForceUpdateModal visible={forceUpdate} />
+            </View>
+          </TouchableWithoutFeedback>
         </AuthProvider>
       </LanguageProvider>
     </SafeAreaProvider>

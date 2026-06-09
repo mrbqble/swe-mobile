@@ -24,7 +24,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'RegisterStep3'>
 const CITIES = ['Алматы', 'Астана', 'Шымкент', 'Другой']
 
 export default function RegisterStep3Screen({ route, navigation }: Props) {
-  const { phone, step1Data, password } = route.params
+  const { phone, country_code, step1Data, password } = route.params
   const [city, setCity] = useState('')
   const [showCities, setShowCities] = useState(false)
   const [refCode, setRefCode] = useState('')
@@ -41,20 +41,24 @@ export default function RegisterStep3Screen({ route, navigation }: Props) {
     try {
       const res = await api.auth.register({
         phone,
-        ...step1Data,
+        country_code,
+        full_name: step1Data.full_name,
+        date_of_birth: step1Data.date_of_birth,
+        email: step1Data.email,
         password,
+        confirm_password: password,
         city,
         ref_code: refCode.trim(),
-        consent: true,
+        consent_version: '1.0',
       })
-      // Save tokens to SecureStore so authenticated calls work (e.g., email confirm)
-      // AuthContext.login() is called in EmailConfirmScreen after skip or confirmation
-      const tokens = res.tokens ?? res
-      const user = res.user ?? res
-      await saveTokens(tokens.access_token, tokens.refresh_token)
-      navigation.navigate('EmailConfirm', { tokens, user })
+      await saveTokens(res.access_token, res.refresh_token)
+      navigation.navigate('EmailConfirm', {
+        tokens: { access_token: res.access_token, refresh_token: res.refresh_token, token_type: 'bearer' },
+        user: res.user,
+      })
     } catch (e: any) {
-      if (e.status === 400 && (e.body?.detail ?? '').toLowerCase().includes('referral')) {
+      const code = e?.code ?? ''
+      if (code === 'REFCODE_NOT_FOUND' || (e.status === 400 && (e.body?.detail ?? '').toLowerCase().includes('referral'))) {
         setRefError('Такого кода нет. Уточните у пригласившего.')
       } else {
         toastShow('Ошибка', e?.message ?? 'Что-то пошло не так')

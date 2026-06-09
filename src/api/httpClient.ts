@@ -42,7 +42,7 @@ async function request(
     const refreshToken = await getRefreshToken()
     if (refreshToken) {
       try {
-        const refreshRes = await fetch(`${BASE_URL}/auth/refresh`, {
+        const refreshRes = await fetch(`${BASE_URL}/auth/token/refresh`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refresh_token: refreshToken }),
@@ -88,8 +88,9 @@ async function request(
     try {
       errBody = await res.json()
     } catch {}
-    const err: any = new Error(errBody?.detail || errBody?.message || `HTTP ${res.status}`)
+    const err: any = new Error(errBody?.error?.message || errBody?.detail || errBody?.message || `HTTP ${res.status}`)
     err.status = res.status
+    err.code = errBody?.error?.code ?? null
     err.body = errBody
     throw err
   }
@@ -110,6 +111,6 @@ export function patch(path: string, data?: unknown, config?: RequestConfig) {
   return request('PATCH', path, data, config)
 }
 
-export function del(path: string, config?: RequestConfig) {
-  return request('DELETE', path, undefined, config)
+export function del(path: string, body?: unknown, config?: RequestConfig) {
+  return request('DELETE', path, body, config)
 }

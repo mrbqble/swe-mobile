@@ -2,15 +2,15 @@ import { get, post, patch, del } from './httpClient'
 
 export interface RegisterData {
   phone: string
-  first_name: string
-  last_name?: string
-  patronymic?: string
-  dob: string
+  country_code: string
+  full_name: string
+  date_of_birth: string
   email: string
   password: string
+  confirm_password: string
   city: string
   ref_code: string
-  consent: boolean
+  consent_version: string
 }
 
 export interface UpdateProfileData {
@@ -25,18 +25,26 @@ export interface UpdateProfileData {
 
 export const api = {
   auth: {
-    sendOtp: (phone: string) =>
-      post('/auth/send-otp', { phone }),
-    verifyOtp: (phone: string, code: string) =>
-      post('/auth/verify-otp', { phone, code }),
+    sendOtp: (phone: string, country_code: string, purpose: string) =>
+      post('/auth/otp/send', { phone, country_code, purpose }),
+    verifyOtp: (phone: string, code: string, purpose: string) =>
+      post('/auth/otp/verify', { phone, code, purpose }),
     register: (data: RegisterData) =>
       post('/auth/register', data),
     login: (phone: string, password: string) =>
       post('/auth/login', { phone, password }),
     refresh: (refreshToken: string) =>
-      post('/auth/refresh', { refresh_token: refreshToken }),
+      post('/auth/token/refresh', { refresh_token: refreshToken }),
     logout: () =>
       post('/auth/logout'),
+    checkPhone: (phone: string) =>
+      get('/auth/check-phone', { params: { phone } }),
+    checkRefcode: (code: string) =>
+      get('/auth/check-refcode', { params: { code } }),
+    forgotPassword: (phone: string) =>
+      post('/auth/password/forgot', { phone }),
+    resetPassword: (phone: string, otp_code: string, new_password: string) =>
+      post('/auth/password/reset', { phone, otp_code, new_password }),
   },
   user: {
     me: () =>
@@ -44,9 +52,13 @@ export const api = {
     update: (data: Partial<UpdateProfileData>) =>
       patch('/users/me', data),
     registerPushToken: (token: string) =>
-      post('/users/me/push-token', { token }),
+      post('/users/push-token', { token }),
     confirmEmail: (code: string) =>
-      post('/users/me/email-confirm', { code }),
+      post('/auth/email/confirm', { code }),
+    resendEmailConfirm: () =>
+      post('/auth/email/resend'),
+    changeEmail: (new_email: string) =>
+      post('/auth/email/change', { new_email }),
   },
   products: {
     list: (params?: { page?: number; limit?: number; search?: string }) =>
@@ -82,16 +94,17 @@ export const api = {
         current_password: currentPassword,
         new_password: newPassword,
       }),
-    sessions: () => get('/users/me/sessions'),
+    sessions: () => get('/auth/sessions'),
     deleteSession: (sessionId: number) =>
-      del(`/users/me/sessions/${sessionId}`),
+      del(`/auth/sessions/${sessionId}`),
     changeRefCode: (newCode: string) =>
-      post('/users/me/ref-code', { new_code: newCode }),
+      post('/auth/ref-code/change', { new_ref_code: newCode }),
     confirmEmail: (code: string) =>
-      post('/users/me/email-confirm', { code }),
-    requestDelete: () => post('/users/me/delete-request'),
+      post('/auth/email/confirm', { code }),
+    requestDelete: (phone: string, country_code: string) =>
+      post('/auth/otp/send', { phone, country_code, purpose: 'deletion' }),
     confirmDelete: (code: string) =>
-      post('/users/me/delete-confirm', { code }),
+      del('/auth/account', { otp_code: code }),
   },
   ipToo: {
     get: () => get('/users/me/ip-too'),

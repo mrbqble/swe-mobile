@@ -41,8 +41,8 @@ export default function PhoneScreen({ route, navigation }: Props) {
     const normalized = `${country.code}${digits}`
     setLoading(true)
     try {
-      await api.auth.sendOtp(normalized)
-      navigation.navigate('Otp', { phone: normalized, mode })
+      await api.auth.sendOtp(normalized, country.code, mode)
+      navigation.navigate('Otp', { phone: normalized, country_code: country.code, mode })
     } catch (e: any) {
       toastShow('Ошибка', e?.message ?? 'Не удалось отправить код')
     } finally {

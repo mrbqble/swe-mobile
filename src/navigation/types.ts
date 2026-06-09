@@ -5,19 +5,18 @@ export type OnboardingStackParamList = {
 }
 
 export interface Step1Data {
-  first_name: string
-  last_name?: string
-  dob: string
+  full_name: string
+  date_of_birth: string
   email: string
 }
 
 export type AuthStackParamList = {
   Welcome: undefined
-  Phone: { mode: 'login' | 'register' }
-  Otp: { phone: string; mode: 'login' | 'register' }
-  RegisterStep1: { phone: string }
-  RegisterStep2: { phone: string; step1Data: Step1Data }
-  RegisterStep3: { phone: string; step1Data: Step1Data; password: string }
+  Phone: { mode: 'login' | 'register' | 'forgot' }
+  Otp: { phone: string; country_code: string; mode: 'login' | 'register' | 'forgot' | 'deletion' }
+  RegisterStep1: { phone: string; country_code: string }
+  RegisterStep2: { phone: string; country_code: string; step1Data: Step1Data }
+  RegisterStep3: { phone: string; country_code: string; step1Data: Step1Data; password: string }
   EmailConfirm: { tokens: AuthTokens; user: UserProfile; fromProfile?: boolean }
   Login: { phone?: string }
 }

@@ -39,10 +39,9 @@ function defaultDob(): { day: string; month: string; year: string } {
 }
 
 export default function RegisterStep1Screen({ route, navigation }: Props) {
-  const { phone } = route.params
+  const { phone, country_code } = route.params
   const def = defaultDob()
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
+  const [fullName, setFullName] = useState('')
   const [day, setDay] = useState(def.day)
   const [month, setMonth] = useState(def.month)
   const [year, setYear] = useState(def.year)
@@ -52,7 +51,7 @@ export default function RegisterStep1Screen({ route, navigation }: Props) {
   const dob = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
   const dobValid = /^\d{4}-\d{2}-\d{2}$/.test(dob) && !isNaN(new Date(dob).getTime())
   const emailValid = isValidEmail(email)
-  const canContinue = firstName.trim().length > 0 && dobValid && emailValid && !ageError
+  const canContinue = fullName.trim().length >= 2 && dobValid && emailValid && !ageError
 
   function handleNext() {
     if (!canContinue) return
@@ -63,23 +62,20 @@ export default function RegisterStep1Screen({ route, navigation }: Props) {
     }
     setAgeError('')
     const step1Data: Step1Data = {
-      first_name: firstName.trim(),
-      last_name: lastName.trim() || undefined,
-      dob,
+      full_name: fullName.trim(),
+      date_of_birth: dob,
       email: email.trim(),
     }
-    navigation.navigate('RegisterStep2', { phone, step1Data })
+    navigation.navigate('RegisterStep2', { phone, country_code, step1Data })
   }
 
   function onDobChange(
     text: string,
     setter: (v: string) => void,
     maxLen: number,
-    nextFocus?: () => void,
   ) {
     const digits = text.replace(/\D/g, '').slice(0, maxLen)
     setter(digits)
-    if (digits.length === maxLen && nextFocus) nextFocus()
     setAgeError('')
   }
 
@@ -99,21 +95,12 @@ export default function RegisterStep1Screen({ route, navigation }: Props) {
 
           <Text style={styles.header}>Личные данные</Text>
 
-          <Text style={styles.label}>Имя *</Text>
+          <Text style={styles.label}>Полное имя *</Text>
           <TextInput
             style={styles.input}
-            value={firstName}
-            onChangeText={setFirstName}
-            placeholder="Иван"
-            placeholderTextColor="#9CA3AF"
-          />
-
-          <Text style={[styles.label, { marginTop: 16 }]}>Фамилия</Text>
-          <TextInput
-            style={styles.input}
-            value={lastName}
-            onChangeText={setLastName}
-            placeholder="Иванов"
+            value={fullName}
+            onChangeText={setFullName}
+            placeholder="Иванов Иван Иванович"
             placeholderTextColor="#9CA3AF"
           />
 
